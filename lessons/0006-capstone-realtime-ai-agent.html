@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson 0006: Capstone &mdash; Real-Time AI Agent Architecture</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <script src="../assets/quiz.js" defer></script>
+  <script src="../assets/games.js" defer></script>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-dot"></span> Python in AI</a>
+      <div class="topbar-actions">
+        <span class="xp-pill" data-xp-pill>0 XP &middot; Starter (0/6)</span>
+        <button class="theme-btn" type="button" data-theme-toggle>Dark Mode</button>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <p class="eyebrow">Module 6 &middot; Production Capstone</p>
+      <h1>Capstone: Real-Time AI Agent Pipeline</h1>
+      <p class="subtitle">Put everything together: <code>TaskGroup</code> + Pydantic + Streaming + Timeouts + Latency Logging.</p>
+    </header>
+
+    <div class="callout daily">
+      <p class="callout-title">Real-World Project: Smart Daily Assistant</p>
+      <p>You are shipping a real-time assistant that: 1) fetches Weather &amp; Calendar concurrently, 2) validates the plan with Pydantic, 3) enforces a 5s timeout, and 4) streams the reply token-by-token.</p>
+      <p class="hinglish"><strong>Asaan Hindi:</strong> Yeh aapka complete industry-ready blueprint hai&mdash;pichhle 5 lessons ke saare concepts ek saath real project mein jud rahe hain.</p>
+    </div>
+
+    <pre><code>import asyncio
+import time
+from pydantic import BaseModel
+
+class AgentPlan(BaseModel):
+    summary: str
+    urgency: int
+
+async def fetch_context(source: str) -&gt; str:
+    await asyncio.sleep(0.4)
+    return f"{source}: ok"
+
+async def run_agent_stream(user_msg: str):
+    t0 = time.perf_counter()
+    # 1. Concurrent context gathering with timeout
+    async with asyncio.timeout(5.0):
+        async with asyncio.TaskGroup() as tg:
+            w = tg.create_task(fetch_context("weather"))
+            c = tg.create_task(fetch_context("calendar"))
+
+    # 2. Validate structured plan
+    plan = AgentPlan(summary=f"{w.result()} | {c.result()}", urgency=1)
+
+    # 3. Stream final answer
+    for word in f"Ready! {plan.summary}".split():
+        await asyncio.sleep(0.05)
+        yield word + " "
+
+    print(f"\n[Observability] Completed in {time.perf_counter() - t0:.2f}s")</code></pre>
+
+    <section class="game-box" id="game-bug-hunter">
+      <div class="game-header">
+        <strong>Boss Game: Production Bug Hunter</strong>
+        <span class="game-badge">Final Challenge</span>
+      </div>
+      <p>A junior dev wrote this buggy real-time AI function. Click each bug below to inspect the fix:</p>
+      <pre><code>async def broken_ai_route(prompt: str):
+    # Line 4:
+    time.sleep(2)
+    # Line 8:
+    data = raw_llm_json_dict["amount"] + 10
+    # Line 11:
+    res = await slow_external_api(prompt)</code></pre>
+      <div class="game-controls">
+        <button class="btn" data-bug="sleep">Bug on Line 4</button>
+        <button class="btn" data-bug="schema">Bug on Line 8</button>
+        <button class="btn" data-bug="timeout">Bug on Line 11</button>
+      </div>
+      <div class="game-output">Click any bug button to verify your diagnosis!</div>
+    </section>
+
+    <div class="callout">
+      <p class="callout-title">Final Checklist &amp; Community Wisdom</p>
+      <p>
+        <strong>Checklist:</strong> <a href="../reference/0006-production-ai-checklist.html">Reference 0006</a> &middot;
+        <strong>Share your project:</strong> <a href="https://pythondiscord.com/" target="_blank" rel="noopener noreferrer">Python Discord</a>
+      </p>
+      <p><em>Badhai ho! Course complete karne ke baad aap is repo ko GitHub Pages par publish kar sakte hain.</em></p>
+    </div>
+
+    <nav class="nav-footer">
+      <a href="./0005-fastapi-sse-and-websockets.html">&larr; Lesson 0005</a>
+      <button class="complete-toggle" data-lesson-toggle="0006">Mark Lesson Complete</button>
+      <a href="../index.html">Course Home &rarr;</a>
+    </nav>
+  </main>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson 0001: Why Async Powers Real-Time AI</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <script src="../assets/quiz.js" defer></script>
+  <script src="../assets/games.js" defer></script>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-dot"></span> Python in AI</a>
+      <div class="topbar-actions">
+        <span class="xp-pill" data-xp-pill>0 XP &middot; Starter (0/6)</span>
+        <button class="theme-btn" type="button" data-theme-toggle>Dark Mode</button>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <p class="eyebrow">Module 1 &middot; Real-Time AI Foundations</p>
+      <h1>Why <code>async</code> Powers Real-Time AI</h1>
+      <p class="subtitle">Stop waiting one API call at a time: learn how Python's event loop juggles concurrent AI I/O.</p>
+    </header>
+
+    <div class="callout daily">
+      <p class="callout-title">Daily-Use Analogy: Subah ka Breakfast Routine</p>
+      <p>Imagine making tea (3 min), toast (2 min), and boiling eggs (4 min). You don't stand idle for 3 minutes watching tea boil before putting bread in the toaster! You start all three and react as each finishes.</p>
+      <p class="hinglish"><strong>Asaan Hindi:</strong> Chai banne ka wait karte waqt aap khali khade nahi rehte&mdash;saath mein toast bhi daal dete ho. Real-time AI mein jab LLM ya database jawab de raha ho, tab Python doosra kaam kar sakta hai.</p>
+    </div>
+
+    <h2>1. The Real-Time Bottleneck: Waiting</h2>
+    <p>
+      In a real-time AI app (voice assistant, live chat agent), most time is spent <em>waiting</em> over the network for an LLM API, a vector database, or a web search tool&mdash;not doing heavy CPU math. Standard synchronous Python runs one call after another (1s + 1s + 1s = <strong>3s</strong>).
+    </p>
+    <p class="hinglish">Normal Python ek-ek karke wait karta hai, isliye 3 AI tool calls mein 3 seconds lag jaate hain.</p>
+
+    <h2>2. Concurrency with <code>asyncio.TaskGroup()</code></h2>
+    <p>
+      Python's <a href="https://docs.python.org/3/library/asyncio.html" target="_blank" rel="noopener noreferrer"><code>asyncio</code></a> uses a single-threaded <strong>event loop</strong>. Calling an <code>async def</code> function returns a <strong>coroutine object</strong> (it doesn't run yet). You run multiple coroutines together using <code>asyncio.TaskGroup()</code> (recommended in Python 3.11+).
+    </p>
+
+    <pre><code>import asyncio
+import time
+
+async def call_ai_tool(name: str, delay: float) -&gt; str:
+    await asyncio.sleep(delay)  # Non-blocking wait
+    return f"{name} ready"
+
+async def main() -&gt; None:
+    t0 = time.perf_counter()
+    async with asyncio.TaskGroup() as tg:
+        t1 = tg.create_task(call_ai_tool("llm_reply", 1.0))
+        t2 = tg.create_task(call_ai_tool("vector_db", 1.0))
+        t3 = tg.create_task(call_ai_tool("weather_api", 1.0))
+    print(t1.result(), t2.result(), t3.result())
+    print(f"Total: {time.perf_counter() - t0:.2f}s")  # ~1.00s!
+
+asyncio.run(main())</code></pre>
+
+    <p class="hinglish"><strong>Dhyan rahe:</strong> <code>async def</code> ke andar kabhi <code>time.sleep()</code> ya normal <code>requests.get()</code> mat use karo&mdash;woh poore event loop ko jam (freeze) kar dete hain. Hamesha <code>await asyncio.sleep()</code> ya <code>httpx.AsyncClient</code> use karo.</p>
+
+    <section class="game-box" id="game-event-loop-chef">
+      <div class="game-header">
+        <strong>Fun Game: Event Loop Chef</strong>
+        <span class="game-badge">Interactive Simulator</span>
+      </div>
+      <p>Compare running 3 AI calls <strong>Sync (one-by-one)</strong> vs <strong>Async TaskGroup (concurrent)</strong>:</p>
+      <div class="game-controls">
+        <button class="btn" data-mode="sync">Run Sync (Blocking)</button>
+        <button class="btn btn-primary" data-mode="async">Run Async TaskGroup</button>
+      </div>
+      <div class="sim-track">
+        <div class="sim-row"><span class="sim-label">LLM Reply</span><div class="sim-bar-wrap"><div class="sim-bar" data-bar="a"></div></div></div>
+        <div class="sim-row"><span class="sim-label">Vector DB</span><div class="sim-bar-wrap"><div class="sim-bar" data-bar="b"></div></div></div>
+        <div class="sim-row"><span class="sim-label">Weather API</span><div class="sim-bar-wrap"><div class="sim-bar" data-bar="c"></div></div></div>
+      </div>
+      <div class="game-output">Click a button above to race Sync vs Async!</div>
+    </section>
+
+    <h2>3. Quick Check (Retrieval Practice)</h2>
+    <div class="quiz-card">
+      <p class="quiz-question">Q1. What happens when you call <code>call_ai_tool("db", 1.0)</code> without <code>await</code> or <code>create_task</code>?</p>
+      <div class="quiz-options">
+        <button class="quiz-btn" data-correct="true" data-feedback="Correct! Calling async def only returns a coroutine object until awaited or scheduled.">It returns a coroutine object without running.</button>
+        <button class="quiz-btn" data-correct="false" data-feedback="Not quite. It does not start on a background thread.">It executes immediately on a background thread.</button>
+        <button class="quiz-btn" data-correct="false" data-feedback="Not quite. Nothing runs yet until the event loop receives it.">It blocks the event loop until finished.</button>
+      </div>
+      <p class="quiz-feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="quiz-card">
+      <p class="quiz-question">Q2. What happens if you call <code>time.sleep(2)</code> inside an <code>async def</code> function?</p>
+      <div class="quiz-options">
+        <button class="quiz-btn" data-correct="false" data-feedback="Not quite. asyncio never moves blocking calls to threads automatically.">It automatically moves work into another thread.</button>
+        <button class="quiz-btn" data-correct="true" data-feedback="Correct! Because asyncio runs on one thread, time.sleep freezes every task.">It freezes the entire single-threaded event loop.</button>
+        <button class="quiz-btn" data-correct="false" data-feedback="Not quite. Blocking calls destroy concurrency.">It speeds up streaming by skipping awaits.</button>
+      </div>
+      <p class="quiz-feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="callout">
+      <p class="callout-title">Primary Source &amp; Cheat Sheet</p>
+      <p>
+        <strong>Read:</strong> <a href="https://fastapi.tiangolo.com/async/" target="_blank" rel="noopener noreferrer">FastAPI Concurrency &amp; async/await</a> &middot;
+        <strong>Cheat Sheet:</strong> <a href="../reference/0001-asyncio-core-patterns.html">Reference 0001</a>
+      </p>
+      <p><em>Koi bhi doubt ho toh chat mein poochho&mdash;I am your teacher!</em></p>
+    </div>
+
+    <nav class="nav-footer">
+      <a href="../index.html">&larr; Course Home</a>
+      <button class="complete-toggle" data-lesson-toggle="0001">Mark Lesson Complete</button>
+      <a href="./0002-type-hints-and-pydantic-contracts.html">Next: Lesson 0002 &rarr;</a>
+    </nav>
+  </main>
+</body>
+</html>

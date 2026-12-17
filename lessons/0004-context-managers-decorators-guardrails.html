@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson 0004: Context Managers, Decorators &amp; Guardrails</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <script src="../assets/quiz.js" defer></script>
+  <script src="../assets/games.js" defer></script>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-dot"></span> Python in AI</a>
+      <div class="topbar-actions">
+        <span class="xp-pill" data-xp-pill>0 XP &middot; Starter (0/6)</span>
+        <button class="theme-btn" type="button" data-theme-toggle>Dark Mode</button>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <p class="eyebrow">Module 4 &middot; Reliability &amp; Guardrails</p>
+      <h1>Context Managers, Decorators &amp; Timeouts</h1>
+      <p class="subtitle">Never leak connections, never hang forever&mdash;industry patterns for flaky AI APIs.</p>
+    </header>
+
+    <div class="callout daily">
+      <p class="callout-title">Daily-Use Analogy: Hotel Keycard &amp; Delivery OTP</p>
+      <p>A hotel room's power automatically turns off when you remove the keycard (<code>async with</code> cleanup). A decorator (<code>@retry</code>) is like a delivery app automatically re-trying if the doorbell wasn't heard.</p>
+      <p class="hinglish"><strong>Asaan Hindi:</strong> <code>async with</code> ensure karta hai ki kaam khatam hone par (chahe error aaye) network connection band ho jaye. Aur <code>@decorator</code> + <code>asyncio.wait_for</code> aapke AI call ko timeout aur retry security dete hain.</p>
+    </div>
+
+    <h2>1. Safe Resource Cleanup &amp; Timeouts</h2>
+    <p>
+      Real-time AI APIs occasionally rate-limit (HTTP 429) or hang. Production Python wraps every external call in three guardrails:
+      1) <code>async with</code> to close HTTP clients cleanly,
+      2) <code>asyncio.wait_for(coro, timeout=5.0)</code> so a slow LLM never hangs your server, and
+      3) a clean retry decorator with exponential backoff.
+    </p>
+
+    <pre><code>import asyncio
+from functools import wraps
+
+def retry_async(max_attempts: int = 3):
+    def decorator(fn):
+        @wraps(fn)
+        async def wrapper(*args, **kwargs):
+            for attempt in range(1, max_attempts + 1):
+                try:
+                    return await asyncio.wait_for(fn(*args, **kwargs), timeout=3.0)
+                except (TimeoutError, RuntimeError) as err:
+                    if attempt == max_attempts:
+                        raise
+                    await asyncio.sleep(0.2 * attempt)
+        return wrapper
+    return decorator</code></pre>
+
+    <section class="game-box" id="game-guardrail-builder">
+      <div class="game-header">
+        <strong>Fun Game: Guardrail Builder</strong>
+        <span class="game-badge">Production Survival</span>
+      </div>
+      <p>Toggle the guardrails you want on your AI client, then click <strong>Simulate Flaky Prod Traffic</strong>:</p>
+      <div class="game-controls">
+        <label class="btn"><input type="checkbox" data-guard="context" /> <code>async with</code> Client</label>
+        <label class="btn"><input type="checkbox" data-guard="timeout" /> <code>asyncio.wait_for</code> Timeout</label>
+        <label class="btn"><input type="checkbox" data-guard="retry" /> <code>@retry_async</code> Backoff</label>
+      </div>
+      <div class="game-controls">
+        <button class="btn btn-primary" data-simulate>Simulate Flaky Prod Traffic</button>
+      </div>
+      <div class="game-output">Toggle guardrails above and test if your AI service survives!</div>
+    </section>
+
+    <h2>2. Quick Check (Retrieval Practice)</h2>
+    <div class="quiz-card">
+      <p class="quiz-question">Q1. Why do we put <code>@wraps(fn)</code> inside a Python decorator?</p>
+      <div class="quiz-options">
+        <button class="quiz-btn" data-correct="true" data-feedback="Correct! @wraps preserves the original function name and docstring for debugging.">It preserves original function metadata and docstrings.</button>
+        <button class="quiz-btn" data-correct="false" data-feedback="Not quite. @wraps does not add retry loops.">It automatically retries failed network calls twice.</button>
+        <button class="quiz-btn" data-correct="false" data-feedback="Not quite. Timeouts come from asyncio.wait_for, not @wraps.">It enforces a strict five-second execution timeout.</button>
+      </div>
+      <p class="quiz-feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="callout">
+      <p class="callout-title">Primary Source &amp; Cheat Sheet</p>
+      <p>
+        <strong>Read:</strong> <a href="https://docs.python.org/3/library/asyncio-task.html#timeouts" target="_blank" rel="noopener noreferrer">Python asyncio Timeouts</a> &middot;
+        <strong>Cheat Sheet:</strong> <a href="../reference/0004-decorators-and-context-managers.html">Reference 0004</a>
+      </p>
+      <p><em>Koi bhi doubt ho toh chat mein poochho&mdash;I am your teacher!</em></p>
+    </div>
+
+    <nav class="nav-footer">
+      <a href="./0003-generators-and-realtime-streaming.html">&larr; Lesson 0003</a>
+      <button class="complete-toggle" data-lesson-toggle="0004">Mark Lesson Complete</button>
+      <a href="./0005-fastapi-sse-and-websockets.html">Next: Lesson 0005 &rarr;</a>
+    </nav>
+  </main>
+</body>
+</html>

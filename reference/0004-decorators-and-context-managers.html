@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reference 0004: Decorators &amp; Context Managers Cheat Sheet</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-dot"></span> Python in AI</a>
+      <div class="topbar-actions">
+        <span class="xp-pill" data-xp-pill>0 XP · Starter (0/6)</span>
+        <button class="theme-btn" type="button" data-theme-toggle>Dark Mode</button>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <p class="eyebrow">Reference 0004 · Cheat Sheet</p>
+      <h1>Decorators, Context Managers &amp; Timeouts</h1>
+      <p class="subtitle">Production guardrails for flaky networks and LLM rate limits.</p>
+    </header>
+    <table>
+      <thead><tr><th>Pattern</th><th>Snippet</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td>Cleanup</td><td><code>async with httpx.AsyncClient() as c:</code></td><td>Closes sockets even if an error occurs.</td></tr>
+        <tr><td>Timeout</td><td><code>await asyncio.wait_for(fn(), timeout=5.0)</code></td><td>Prevents hung LLM calls from freezing users.</td></tr>
+        <tr><td>Timeout Block</td><td><code>async with asyncio.timeout(5.0):</code></td><td>Python 3.11+ clean timeout context manager.</td></tr>
+        <tr><td>Decorator</td><td><code>@wraps(fn)</code></td><td>Keeps original function name &amp; docstring.</td></tr>
+      </tbody>
+    </table>
+    <nav class="nav-footer no-print">
+      <a href="../lessons/0004-context-managers-decorators-guardrails.html">&larr; Lesson 0004</a>
+      <a href="../index.html">Course Home</a>
+    </nav>
+  </main>
+</body>
+</html>

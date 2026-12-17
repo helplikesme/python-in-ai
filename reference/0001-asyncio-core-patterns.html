@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reference 0001: asyncio Core Patterns for Real-Time AI</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-dot"></span> Python in AI</a>
+      <div class="topbar-actions">
+        <span class="xp-pill" data-xp-pill>0 XP &middot; Starter (0/6)</span>
+        <button class="theme-btn" type="button" data-theme-toggle>Dark Mode</button>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <p class="eyebrow">Reference 0001 &middot; Quick Sheet</p>
+      <h1><code>asyncio</code> Core Patterns</h1>
+      <p class="subtitle">Compressed syntax and mental models for non-blocking real-time AI I/O. (<em>Aasaan English + Hindi quick reference</em>)</p>
+    </header>
+
+    <h2>1. Coroutine vs. Task</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Construct</th>
+          <th>What it does</th>
+          <th>Example</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>async def fn()</code></td>
+          <td>Defines a coroutine function. Calling it returns a coroutine object; it does <strong>not</strong> run yet.</td>
+          <td><code>coro = fetch_llm()</code></td>
+        </tr>
+        <tr>
+          <td><code>await coro</code></td>
+          <td>Suspends the current coroutine until <code>coro</code> finishes, yielding control to the event loop.</td>
+          <td><code>res = await fetch_llm()</code></td>
+        </tr>
+        <tr>
+          <td><code>asyncio.TaskGroup()</code></td>
+          <td>Runs multiple coroutines concurrently and waits for all of them safely (Python 3.11+).</td>
+          <td><code>async with asyncio.TaskGroup() as tg:</code></td>
+        </tr>
+        <tr>
+          <td><code>asyncio.run(main())</code></td>
+          <td>Starts the event loop, runs <code>main()</code> to completion, and closes the loop.</td>
+          <td><code>asyncio.run(main())</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. Concurrent AI Calls Pattern (Python 3.11+)</h2>
+    <pre><code>import asyncio
+
+async def call_tool(name: str, delay: float) -&gt; str:
+    await asyncio.sleep(delay)  # Non-blocking wait
+    return f"{name} ready"
+
+async def main() -&gt; None:
+    async with asyncio.TaskGroup() as tg:
+        t1 = tg.create_task(call_tool("web_search", 1.0))
+        t2 = tg.create_task(call_tool("vector_db", 1.0))
+
+    # Both tasks ran concurrently (~1.0s total, not 2.0s)
+    print(t1.result(), t2.result())
+
+asyncio.run(main())</code></pre>
+
+    <h2>3. Blocking vs. Non-Blocking Traps</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Never do inside <code>async def</code></th>
+          <th>Use instead</th>
+          <th>Why</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>time.sleep(1)</code></td>
+          <td><code>await asyncio.sleep(1)</code></td>
+          <td><code>time.sleep</code> freezes the entire event loop.</td>
+        </tr>
+        <tr>
+          <td><code>requests.get(url)</code></td>
+          <td><code>await httpx_client.get(url)</code></td>
+          <td><code>requests</code> blocks the thread during network wait.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <nav class="nav-footer no-print">
+      <a href="../lessons/0001-why-async-powers-realtime-ai.html">&larr; Back to Lesson 0001</a>
+      <span>Sources: <a href="https://docs.python.org/3/library/asyncio.html" target="_blank" rel="noopener noreferrer">Python asyncio docs</a></span>
+    </nav>
+  </main>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson 0005: FastAPI, SSE &amp; WebSockets for Live AI</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <script src="../assets/quiz.js" defer></script>
+  <script src="../assets/games.js" defer></script>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-dot"></span> Python in AI</a>
+      <div class="topbar-actions">
+        <span class="xp-pill" data-xp-pill>0 XP &middot; Starter (0/6)</span>
+        <button class="theme-btn" type="button" data-theme-toggle>Dark Mode</button>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <p class="eyebrow">Module 5 &middot; Real-Time AI APIs</p>
+      <h1>FastAPI, SSE &amp; WebSockets</h1>
+      <p class="subtitle">Serve your async Python AI skills over HTTP streaming (SSE) and full-duplex WebSockets.</p>
+    </header>
+
+    <div class="callout daily">
+      <p class="callout-title">Daily-Use Analogy: Radio Broadcast vs. Phone Call</p>
+      <p><strong>SSE (Server-Sent Events)</strong> is like FM Radio or Zomato live map updates: the server pushes updates one-way to you. <strong>WebSockets</strong> are like a Phone Call: both sides talk and interrupt at the same time.</p>
+      <p class="hinglish"><strong>Asaan Hindi:</strong> Normal text chat AI ke liye <strong>SSE</strong> best aur simple hai (server -> user stream). Live voice AI jahan user beech mein bol sake, wahan <strong>WebSocket</strong> use hota hai.</p>
+    </div>
+
+    <h2>1. Streaming Endpoint in FastAPI</h2>
+    <p>
+      In <a href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener noreferrer">FastAPI</a>, you combine <code>async def</code> + <code>StreamingResponse</code> + your <code>yield</code> generator to stream tokens directly to any browser or mobile app.
+    </p>
+
+    <pre><code>from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
+import asyncio
+
+app = FastAPI()
+
+async def token_stream():
+    for word in ["Hello", "from", "real-time", "FastAPI!"]:
+        await asyncio.sleep(0.1)
+        yield f"data: {word}\n\n"
+
+@app.get("/chat/stream")
+async def chat_stream():
+    return StreamingResponse(token_stream(), media_type="text/event-stream")</code></pre>
+
+    <section class="game-box" id="game-protocol-matchmaker">
+      <div class="game-header">
+        <strong>Fun Game: Protocol Matchmaker</strong>
+        <span class="game-badge">Architecture Quiz</span>
+      </div>
+      <p data-scenario>Loading scenario...</p>
+      <div class="game-controls">
+        <button class="btn" data-proto="REST">REST (One-shot)</button>
+        <button class="btn" data-proto="SSE">SSE (1-way Stream)</button>
+        <button class="btn" data-proto="WebSocket">WebSocket (2-way Live)</button>
+        <button class="btn" data-reset>Reset</button>
+      </div>
+      <div class="game-output">Choose REST, SSE, or WebSocket for each real-time AI scenario.</div>
+    </section>
+
+    <h2>2. Quick Check (Retrieval Practice)</h2>
+    <div class="quiz-card">
+      <p class="quiz-question">Q1. Which protocol is simplest for one-way LLM token streaming to a web browser?</p>
+      <div class="quiz-options">
+        <button class="quiz-btn" data-correct="true" data-feedback="Correct! SSE works over standard HTTP and is ideal for server-to-client token streams.">Server-Sent Events over standard HTTP.</button>
+        <button class="quiz-btn" data-correct="false" data-feedback="Not quite. Plain REST waits until the whole response is finished.">Blocking REST JSON without streaming.</button>
+        <button class="quiz-btn" data-correct="false" data-feedback="Not quite. WebSockets work too, but SSE is simpler for 1-way text.">Raw UDP sockets without headers.</button>
+      </div>
+      <p class="quiz-feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="callout">
+      <p class="callout-title">Primary Source &amp; Cheat Sheet</p>
+      <p>
+        <strong>Read:</strong> <a href="https://fastapi.tiangolo.com/advanced/websockets/" target="_blank" rel="noopener noreferrer">FastAPI WebSockets Docs</a> &middot;
+        <strong>Cheat Sheet:</strong> <a href="../reference/0005-fastapi-realtime-apis.html">Reference 0005</a>
+      </p>
+      <p><em>Koi bhi doubt ho toh chat mein poochho&mdash;I am your teacher!</em></p>
+    </div>
+
+    <nav class="nav-footer">
+      <a href="./0004-context-managers-decorators-guardrails.html">&larr; Lesson 0004</a>
+      <button class="complete-toggle" data-lesson-toggle="0005">Mark Lesson Complete</button>
+      <a href="./0006-capstone-realtime-ai-agent.html">Next: Capstone 0006 &rarr;</a>
+    </nav>
+  </main>
+</body>
+</html>

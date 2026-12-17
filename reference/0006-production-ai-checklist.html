@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reference 0006: Production Real-Time AI Checklist</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-dot"></span> Python in AI</a>
+      <div class="topbar-actions">
+        <span class="xp-pill" data-xp-pill>0 XP · Starter (0/6)</span>
+        <button class="theme-btn" type="button" data-theme-toggle>Dark Mode</button>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <p class="eyebrow">Reference 0006 · Production Checklist</p>
+      <h1>Real-Time AI Ship Checklist</h1>
+      <p class="subtitle">Verify every item before deploying your Python AI service.</p>
+    </header>
+    <ul>
+      <li><strong>Zero blocking I/O</strong> inside <code>async def</code> (no <code>time.sleep</code>, no <code>requests</code>).</li>
+      <li><strong>Concurrent tool calls</strong> wrapped in <code>asyncio.TaskGroup()</code>.</li>
+      <li><strong>Strict Pydantic schemas</strong> on all LLM structured outputs and tool inputs.</li>
+      <li><strong>Streaming responses</strong> via <code>yield</code> + <code>async for</code> for low TTFT.</li>
+      <li><strong>Timeouts &amp; retries</strong> with <code>asyncio.timeout()</code> and <code>async with</code> cleanup.</li>
+      <li><strong>Latency logging</strong> (<code>time.perf_counter()</code>) on every agent run.</li>
+    </ul>
+    <nav class="nav-footer no-print">
+      <a href="../lessons/0006-capstone-realtime-ai-agent.html">&larr; Lesson 0006</a>
+      <a href="../index.html">Course Home</a>
+    </nav>
+  </main>
+</body>
+</html>

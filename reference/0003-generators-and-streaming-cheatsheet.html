@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reference 0003: Generators &amp; Streaming Cheat Sheet</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-dot"></span> Python in AI</a>
+      <div class="topbar-actions">
+        <span class="xp-pill" data-xp-pill>0 XP · Starter (0/6)</span>
+        <button class="theme-btn" type="button" data-theme-toggle>Dark Mode</button>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <p class="eyebrow">Reference 0003 · Cheat Sheet</p>
+      <h1>Generators &amp; Token Streaming</h1>
+      <p class="subtitle">Low-TTFT, low-memory streaming patterns with <code>yield</code> and <code>async for</code>.</p>
+    </header>
+    <pre><code>from collections.abc import AsyncIterator
+
+async def stream_chunks() -&gt; AsyncIterator[str]:
+    for token in ["Hi", " ", "there!"]:
+        await asyncio.sleep(0.05)
+        yield token
+
+async for chunk in stream_chunks():
+    print(chunk, end="", flush=True)</code></pre>
+    <table>
+      <thead><tr><th>Concept</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>yield</code></td><td>Pauses function and emits one item at a time.</td></tr>
+        <tr><td><code>async for</code></td><td>Iterates over an async generator without blocking the loop.</td></tr>
+        <tr><td>TTFT</td><td>Time To First Token — key real-time AI UX metric.</td></tr>
+      </tbody>
+    </table>
+    <nav class="nav-footer no-print">
+      <a href="../lessons/0003-generators-and-realtime-streaming.html">&larr; Lesson 0003</a>
+      <a href="../index.html">Course Home</a>
+    </nav>
+  </main>
+</body>
+</html>

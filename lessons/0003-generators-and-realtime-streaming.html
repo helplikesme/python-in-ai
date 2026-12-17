@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson 0003: Generators &amp; Real-Time Token Streaming</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <script src="../assets/quiz.js" defer></script>
+  <script src="../assets/games.js" defer></script>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-dot"></span> Python in AI</a>
+      <div class="topbar-actions">
+        <span class="xp-pill" data-xp-pill>0 XP &middot; Starter (0/6)</span>
+        <button class="theme-btn" type="button" data-theme-toggle>Dark Mode</button>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <p class="eyebrow">Module 3 &middot; Streaming &amp; Memory Efficiency</p>
+      <h1>Generators &amp; <code>async for</code> Streaming</h1>
+      <p class="subtitle">Deliver tokens the millisecond they are generated instead of making users stare at a blank screen.</p>
+    </header>
+
+    <div class="callout daily">
+      <p class="callout-title">Daily-Use Analogy: Live Cricket Score vs. Next-Day Newspaper</p>
+      <p>Reading a full AI response only after it finishes is like waiting for tomorrow's newspaper to know today's match score. <strong>Streaming</strong> is a live ball-by-ball ticker&mdash;each piece arrives as it happens.</p>
+      <p class="hinglish"><strong>Asaan Hindi:</strong> Jab aap ChatGPT/Gemini mein dekhte ho ki words ek-ek karke type hote hain, uske peeche Python ka <code>yield</code> aur <code>async for</code> hota hai. Isse user ko turant response dikhta hai (low TTFT).</p>
+    </div>
+
+    <h2>1. <code>return</code> vs. <code>yield</code> (Async Generators)</h2>
+    <p>
+      A normal function uses <code>return</code> once and destroys its state. An <strong>async generator</strong> uses <code>yield</code> inside <code>async def</code> to produce one token/chunk at a time without loading a giant list into RAM. You consume it with <code>async for</code>.
+    </p>
+
+    <pre><code>import asyncio
+from collections.abc import AsyncIterator
+
+async def stream_ai_tokens(prompt: str) -&gt; AsyncIterator[str]:
+    words = ["Namaste!", "Real-time", "AI", "streams", "fast."]
+    for word in words:
+        await asyncio.sleep(0.15)  # Simulate LLM token latency
+        yield word + " "
+
+async def main() -&gt; None:
+    async for token in stream_ai_tokens("Hi"):
+        print(token, end="", flush=True)
+
+asyncio.run(main())</code></pre>
+
+    <section class="game-box" id="game-token-streamer">
+      <div class="game-header">
+        <strong>Fun Game: Token Streamer (TTFT Race)</strong>
+        <span class="game-badge" data-stats>TTFT: Click a mode</span>
+      </div>
+      <p>Compare <strong>Buffered <code>return</code></strong> (wait for full answer) vs <strong><code>yield</code> Streaming</strong>:</p>
+      <div class="game-controls">
+        <button class="btn" data-mode="buffer">Buffered (return all)</button>
+        <button class="btn btn-primary" data-mode="stream">Real-Time Stream (yield)</button>
+      </div>
+      <div class="game-output">Output will appear here...</div>
+    </section>
+
+    <h2>2. Quick Check (Retrieval Practice)</h2>
+    <div class="quiz-card">
+      <p class="quiz-question">Q1. Why do real-time AI apps prefer <code>async for</code> with <code>yield</code> over returning a full list?</p>
+      <div class="quiz-options">
+        <button class="quiz-btn" data-correct="true" data-feedback="Correct! Streaming cuts Time To First Token (TTFT) and keeps memory usage tiny.">Users see tokens immediately with minimal memory.</button>
+        <button class="quiz-btn" data-correct="false" data-feedback="Not quite. yield does not make the LLM compute fewer tokens.">It forces the LLM to skip punctuation.</button>
+        <button class="quiz-btn" data-correct="false" data-feedback="Not quite. Synchronous loops still block unless awaited.">It turns synchronous code into multi-core parallelism.</button>
+      </div>
+      <p class="quiz-feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="callout">
+      <p class="callout-title">Primary Source &amp; Cheat Sheet</p>
+      <p>
+        <strong>Read:</strong> <a href="https://docs.python.org/3/glossary.html#term-asynchronous-generator" target="_blank" rel="noopener noreferrer">Python Asynchronous Generator Docs</a> &middot;
+        <strong>Cheat Sheet:</strong> <a href="../reference/0003-generators-and-streaming-cheatsheet.html">Reference 0003</a>
+      </p>
+      <p><em>Koi bhi doubt ho toh chat mein poochho&mdash;I am your teacher!</em></p>
+    </div>
+
+    <nav class="nav-footer">
+      <a href="./0002-type-hints-and-pydantic-contracts.html">&larr; Lesson 0002</a>
+      <button class="complete-toggle" data-lesson-toggle="0003">Mark Lesson Complete</button>
+      <a href="./0004-context-managers-decorators-guardrails.html">Next: Lesson 0004 &rarr;</a>
+    </nav>
+  </main>
+</body>
+</html>

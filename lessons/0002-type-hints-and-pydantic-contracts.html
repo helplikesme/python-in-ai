@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson 0002: Type Hints &amp; Pydantic Data Contracts</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <script src="../assets/quiz.js" defer></script>
+  <script src="../assets/games.js" defer></script>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-dot"></span> Python in AI</a>
+      <div class="topbar-actions">
+        <span class="xp-pill" data-xp-pill>0 XP &middot; Starter (0/6)</span>
+        <button class="theme-btn" type="button" data-theme-toggle>Dark Mode</button>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <p class="eyebrow">Module 2 &middot; Structured AI Outputs</p>
+      <h1>Type Hints &amp; Pydantic Contracts</h1>
+      <p class="subtitle">Stop LLMs from crashing your app with messy text&mdash;enforce strict schemas in production.</p>
+    </header>
+
+    <div class="callout daily">
+      <p class="callout-title">Daily-Use Analogy: UPI Payment Form</p>
+      <p>When you send &#8377;500 on UPI, the app never lets you type <code>"five hundred"</code> in the amount box or <code>-100</code>! It validates the exact type and range before sending money.</p>
+      <p class="hinglish"><strong>Asaan Hindi:</strong> LLM kabhi-kabhi text ya galat format de deta hai. Jaise UPI form galat amount rok deta hai, waise hi <strong>Pydantic</strong> AI ke output ko check karke app ko crash hone se bachata hai.</p>
+    </div>
+
+    <h2>1. Why Basic Dictionaries Fail in Production AI</h2>
+    <p>
+      In beginner scripts, developers pass raw <code>dict</code> objects around. If an LLM returns <code>"price": "twenty"</code> or forgets a key, your app crashes 10 minutes later with a <code>KeyError</code> or <code>TypeError</code>. Industry Python uses <a href="https://docs.pydantic.dev/" target="_blank" rel="noopener noreferrer">Pydantic</a> <code>BaseModel</code> + Python type hints to validate data at the boundary.
+    </p>
+
+    <pre><code>from pydantic import BaseModel, Field, ValidationError
+
+class OrderItem(BaseModel):
+    item: str = Field(description="Menu item name")
+    price: float = Field(gt=0, description="Price in INR, must be &gt; 0")
+    qty: int = Field(ge=1, default=1)
+
+# Valid LLM JSON -&gt; clean Python object
+order = OrderItem.model_validate({"item": "Masala Chai", "price": 25.0, "qty": 2})
+print(order.price * order.qty)  # 50.0
+
+# Bad LLM JSON -&gt; caught immediately!
+try:
+    OrderItem.model_validate({"item": "Chai", "price": -10})
+except ValidationError as err:
+    print("Caught bad AI output:", err.error_count())</code></pre>
+
+    <p class="hinglish"><strong>Real-world AI superpower:</strong> OpenAI, Gemini, aur Anthropic ke SDKs mein aap seedha <code>OrderItem</code> model pass kar sakte ho&mdash;LLM khud usi exact JSON structure mein jawab deta hai!</p>
+
+    <section class="game-box" id="game-schema-guard">
+      <div class="game-header">
+        <strong>Fun Game: Schema Guard</strong>
+        <span class="game-badge" data-score>Score: 0/3</span>
+      </div>
+      <p>An LLM returned this messy JSON for <code>OrderItem(item: str, price: float &gt; 0, qty: int &gt;= 1)</code>. Click which Pydantic rule catches the bug:</p>
+      <pre><code data-payload></code></pre>
+      <div class="game-controls">
+        <button class="btn" data-rule="type">Type Check (float/int)</button>
+        <button class="btn" data-rule="range">Range Constraint (gt=0)</button>
+        <button class="btn" data-rule="required">Required Field Missing</button>
+        <button class="btn" data-reset>Reset</button>
+      </div>
+      <div class="game-output">Pick which Pydantic check catches the bad LLM output above.</div>
+    </section>
+
+    <h2>2. Quick Check (Retrieval Practice)</h2>
+    <div class="quiz-card">
+      <p class="quiz-question">Q1. What does <code>Field(gt=0)</code> enforce on a Pydantic model field?</p>
+      <div class="quiz-options">
+        <button class="quiz-btn" data-correct="true" data-feedback="Correct! gt=0 means strictly greater than zero.">The numeric value must exceed zero.</button>
+        <button class="quiz-btn" data-correct="false" data-feedback="Not quite. gt=0 checks numeric magnitude, not string length.">The string length must equal zero.</button>
+        <button class="quiz-btn" data-correct="false" data-feedback="Not quite. Optional fields use None, not gt=0.">The field becomes optional by default.</button>
+      </div>
+      <p class="quiz-feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="callout">
+      <p class="callout-title">Primary Source &amp; Cheat Sheet</p>
+      <p>
+        <strong>Read:</strong> <a href="https://docs.pydantic.dev/latest/concepts/models/" target="_blank" rel="noopener noreferrer">Pydantic Models Docs</a> &middot;
+        <strong>Cheat Sheet:</strong> <a href="../reference/0002-typing-and-pydantic-cheatsheet.html">Reference 0002</a>
+      </p>
+      <p><em>Koi bhi doubt ho toh chat mein poochho&mdash;I am your teacher!</em></p>
+    </div>
+
+    <nav class="nav-footer">
+      <a href="./0001-why-async-powers-realtime-ai.html">&larr; Lesson 0001</a>
+      <button class="complete-toggle" data-lesson-toggle="0002">Mark Lesson Complete</button>
+      <a href="./0003-generators-and-realtime-streaming.html">Next: Lesson 0003 &rarr;</a>
+    </nav>
+  </main>
+</body>
+</html>

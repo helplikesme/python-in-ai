@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reference 0005: FastAPI Real-Time APIs Cheat Sheet</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-dot"></span> Python in AI</a>
+      <div class="topbar-actions">
+        <span class="xp-pill" data-xp-pill>0 XP · Starter (0/6)</span>
+        <button class="theme-btn" type="button" data-theme-toggle>Dark Mode</button>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <p class="eyebrow">Reference 0005 · Cheat Sheet</p>
+      <h1>FastAPI, SSE &amp; WebSockets</h1>
+      <p class="subtitle">Choosing the right transport for real-time AI services.</p>
+    </header>
+    <table>
+      <thead><tr><th>Protocol</th><th>Direction</th><th>Best Real-Time AI Use Case</th></tr></thead>
+      <tbody>
+        <tr><td>REST JSON</td><td>1 request &rarr; 1 response</td><td>Config updates, auth, short non-streaming tasks</td></tr>
+        <tr><td>SSE (<code>text/event-stream</code>)</td><td>Server &rarr; Client (1-way)</td><td>ChatGPT-style token streaming over HTTP</td></tr>
+        <tr><td>WebSocket</td><td>Client &harr; Server (2-way)</td><td>Live voice AI, interruptible multimodal agents</td></tr>
+      </tbody>
+    </table>
+    <nav class="nav-footer no-print">
+      <a href="../lessons/0005-fastapi-sse-and-websockets.html">&larr; Lesson 0005</a>
+      <a href="../index.html">Course Home</a>
+    </nav>
+  </main>
+</body>
+</html>
