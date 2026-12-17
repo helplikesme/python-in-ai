@@ -2,7 +2,7 @@
 
 > **Interactive, bilingual (English + Easy Hindi) self-paced course** with daily-use analogies, playable browser games, XP progression, retrieval quizzes, and printable cheat sheets.
 
-[![Start Interactive Course](https://img.shields.io/badge/Start_Interactive_Course-Launch_Python_in_AI-2563eb?style=for-the-badge)](https://<your-username>.github.io/<your-repo>/)
+[![Start Interactive Course](https://img.shields.io/badge/Start_Interactive_Course-Launch_Python_in_AI-2563eb?style=for-the-badge)](https://helplikesme.github.io/python-in-ai/)
 
 ---
 
